@@ -8,3 +8,8 @@ python scripts/ag_psd_build.py <layers_dir> <composite.png> out.psd examples/man
 ```
 
 > 本仓库不附带真实项目图片（版权 / 品牌素材原因）。示例图层需自备。
+
+## preview_case.jpg
+
+真实案例预览拼版（2×2）：完整合成 / 只显示产品组 / 只显示唱机组 / 全部隐藏（空桌背景）。
+Real-case preview sheet: full composite / product group only / turntable group only / all hidden.

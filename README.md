@@ -12,6 +12,16 @@ It is **not** a Photoshop plugin and **not** a standalone app.
 
 ---
 
+## 案例预览 · Preview
+
+![千层酥 dsh-puff — case preview: full composite / product group only / turntable group only / all hidden](examples/preview_case.jpg)
+
+真实案例（咖啡角场景，2048×2048）——四格依次为：**完整合成** → **只显示产品组**（主体 + 独立阴影层）→ **只显示唱机组**（被遮挡的左半已补全）→ **全部隐藏**（干净的空桌空墙背景）。
+
+A real case (coffee-corner scene, 2048×2048) — four panels in order: **full composite** → **product group only** (subject + its own shadow layer) → **turntable group only** (the occluded left half is completed) → **everything hidden** (clean empty table/wall background).
+
+---
+
 ## English
 
 ### What problems it solves
