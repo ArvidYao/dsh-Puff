@@ -1,6 +1,6 @@
 ---
 name: dsh-puff
-description: "千层酥 dsh-puff：把合成照片拆成可编辑分层 PSD——主体 matte、遮挡补全(amodal)、独立阴影层、按物体分组的 PSD、API 辅助修复与逐层隐藏自检。触发词：千层酥 / dsh-puff / 图层分层 / 分层 PSD / 阴影分层 / 补全被遮挡物体 / 分层修图。"
+description: "千层酥 dsh-puff: split a flattened photo into an editable layered PSD — clean mattes, amodal completion of occluded objects, independent real-shadow layers, object-grouped PSD, and a per-layer hide self-audit; flaws are fixed with an image API before delivery. 把合成照片拆成可编辑分层 PSD——干净抠图、遮挡补全、真实阴影独立成层、按物体分组、逐层隐藏自检；有瑕疵先调 API 修复再交付。 Triggers / 触发词: 千层酥, dsh-puff, layered PSD, layer split, shadow layer, 分层, 图层拆分, 阴影分层, 补全被遮挡物体."
 license: MIT
 metadata:
   version: "0.1.0"
