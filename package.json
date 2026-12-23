@@ -1,0 +1,11 @@
+{
+  "name": "dsh-puff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "千层酥 · dsh-puff — layered-PSD skill helpers (ag-psd writer)",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "ag-psd": "^34.2.8"
+  }
+}
