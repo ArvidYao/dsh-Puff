@@ -30,7 +30,7 @@ It is **not** a Photoshop plugin and not a standalone app: it's a folder of inst
 DSH（DeepSeek Harness）：
 
 ```bash
-git clone https://github.com/ArvidYao/dsh-puff.git
+git clone https://github.com/ArvidYao/dsh-Puff.git
 cp -R dsh-puff ~/.dsh/skills/dsh-puff      # 或直接软链
 # 在对话里说：用 千层酥 处理这张图   /   use dsh-puff on this photo
 ```
