@@ -3,7 +3,7 @@ name: dsh-puff
 description: "千层酥 dsh-puff: split a flattened photo into an editable layered PSD — clean mattes, amodal completion of occluded objects, independent real-shadow layers, object-grouped PSD, and a per-layer hide self-audit; flaws are fixed with an image API before delivery. 把合成照片拆成可编辑分层 PSD——干净抠图、遮挡补全、真实阴影独立成层、按物体分组、逐层隐藏自检；有瑕疵先调 API 修复再交付。 Triggers / 触发词: 千层酥, dsh-puff, layered PSD, layer split, shadow layer, 分层, 图层拆分, 阴影分层, 补全被遮挡物体."
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: ArvidYao
 ---
 
@@ -34,8 +34,24 @@ metadata:
 
 ## 工作流（按顺序执行）
 
-### Step 0 · 读图规划
-- 列元素清单：背景（桌面/墙面/地面）、产品主体、其他物体、墙上装饰、文字/logo。
+### Step 0 · 读图规划 + 预检确认（先问，不先干）
+- 只读图（**不调 API、不跑 rembg、不生成图**）→ 列要素并分级：
+
+| 级别 | 定义 | 默认处理 |
+|---|---|---|
+| 一级 · 主元素 | 画面主角、要被移动/替换/编辑的对象 | 必须拆（可再拆子件） |
+| 二级 · 次元素 | 独立摆放、可能单独移动的较大道具 | 建议拆 |
+| 三级 · 递元素 | 墙饰、柜内陈列、小摆件、纹理 | **默认留在背景**，点名才拆 |
+| 文字元素 | 标题/副标/价格/说明；注明语言、是否艺术字 | 询问「可编辑文字层」还是像素层 |
+| 环境背景 | 墙、地、桌、窗、柜体、隔断 | 单独一层空环境 |
+
+- 输出**带数量和位置的文字清单** → 给 2–3 档现成方案让用户选（不要只问「要分多少层」）：
+  - **A 最小**：主产品组 + 背景（约 1 次 API）
+  - **B 推荐（默认）**：A + 二级元素各自成组 + 独立阴影层（约 1–2 次 API）
+  - **C 全拆**：B + 递元素逐件（约 3–5 次 API，耗时）
+  - 阴影层默认每个物体组带独立阴影层（不用问）；文字层默认「平面文字→原生可编辑文字层；艺术字→像素层 + 可选可编辑替身层」。
+- 用户明确说「直接做 / 全拆 / 按推荐」、或同类模板已确认过 → **免问**，按默认推荐执行；用户未答复时按 B 执行。
+- **源图分辨率评估**（详见 `references/upscale.md`）：<1000px 或低质 JPEG 且主体是**照片/纹理类** → 建议先超分并问用户选策略；**扁平图形/矢量风**（纯色底、简单边）→ 不必超分（实测超分收益为负）。
 - 定分层树：每个物体一个**组**，组内 = 主体层 + 阴影层（见 Step 7）。
 - 工具：Python + PIL/numpy/opencv + scipy；rembg（bria-rmbg / birefnet-general-lite）；Node `ag-psd`。
 
@@ -85,6 +101,22 @@ metadata:
 - 脚本见 `scripts/ag_psd_build.mjs`（manifest 驱动，支持组）。
 - 验收：`readPsd` 回读 + Photoshop 真打开 + AppleScript 列出层名/组内层；无 PS 则至少回读 bounds 校验无偏移。
 
+### Step 7b · 文字层（原生可编辑文字，详见 `references/text.md`）
+- 判断：**A 类平面文字**（纯色、简单描边/排版）→ 做原生 text layer；**B 类艺术字/特效**（渐变、立体、发光、纹理填充、手写、透视变形）→ 保留像素层（保真），可选加一个隐藏的「可编辑文字替身层」。
+- A 类流程：
+  1. **检测识别**：取文字色（如白字）掩码 → 行带 → OCR 得文案/bbox/行数；OCR 结果列入 Step 0 清单让用户确认。
+  2. **字体匹配**：枚举本机字体（含 .ttc 各 face）逐候选渲染同文案，按宽/高比对缩放到目标宽度后与原文字掩码做 IoU（允许 ±3px 平移）取最高分；确定 PS PostScript 名（如 `PTSans-Regular`、`AvenirNextCondensed-Heavy`）。
+  3. **参数量化**：fontSize、fillColor、tracking、leading、对齐。
+  4. **写层**：`ag-psd` text layer（见 `scripts/ag_psd_build.*` 的 text 节点）：
+     `{name, text:{text, transform:[1,0,0,1,tx,ty], style:{font:{name}, fontSize, fillColor:{r,g,b}}, paragraphStyle:{justification:'left'}}}`；写入时 `writePsd(psd,{generateThumbnail:false, invalidateTextLayers:true})`。
+     **transform 的 (tx,ty) = 基线左端**。用 Photoshop 回读 `bounds of layer` 迭代校准：`tx+=目标left-实际left; ty+=目标top-实际top; size*=目标宽/实际宽`，2–4 轮收敛到 ±2px。
+  5. **抹掉底图原文字**：文字层下面的层（背景/物体）必须把原 raster 字去掉——纯色/渐变底直接填底色或 inpaint；复杂底用 `edit_image` 局部修复。否则出现「双字」。
+  6. **验收**：PS 里该层 `kind = text layer`，`contents of text object` 读回正确；隐藏文字组后底图干净无字；显示后与原图叠加差在容差内；文字工具可直接改字。
+- 原字体是商用/定制字体（如 Amazon Ember）本机没有 → 用 IoU 最高的本地替代并在交付报告注明；用户给字体后只需改 text layer 的 font 名。
+- 文字附带的 logo 图形（如 amazon 微笑箭头）单独做像素层，不塞进文字层。
+- 包装/产品本体上印的字属于产品像素，不做文字层。
+- 文字层放进「文字」组，组放最上面。
+
 ### Step 8 · 自检（交付前强制）
 逐层/逐组隐藏出图，至少覆盖：
 1. 完整合成；2. 全隐藏（= 纯背景，应干净）；3. **只显示每个物体组**；4. 隐藏每个组；5. 隐藏每个独立阴影层；6. （若拆件）隐藏每个子件。
@@ -99,7 +131,9 @@ metadata:
 - `references/pitfalls.md` — 踩坑实录（蓝边、亮线、错分阴影、AI 重画、背景夹带物件…）
 - `references/acceptance.md` — 验收清单与判据
 - `references/recipes.md` — 常用命令与参数
-- `scripts/ag_psd_build.mjs` — manifest 驱动的分组 PSD 生成（ag-psd）
+- `references/text.md` — 原生可编辑文字层实操（字体匹配/校准/验收/实测）
+- `references/upscale.md` — 低清图先超分再分层？实测结论与决策规则
+- `scripts/ag_psd_build.py/.mjs` — manifest 驱动的分组 PSD 生成（ag-psd，支持图片层/组/**文字层**）
 - `scripts/shadow_tools.py` — 阴影提取/归属/连通域清理函数
 
 ## 成本

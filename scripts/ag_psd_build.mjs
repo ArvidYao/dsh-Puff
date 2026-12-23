@@ -24,6 +24,19 @@ function build(item) {
   if (item.group) {
     return { name: item.name, opened: false, children: item.group.map(build) }
   }
+  if (item.type === 'text' || 'font' in item) {
+    // native editable text layer. transform [1,0,0,1,tx,ty]: (tx,ty) = baseline-left origin.
+    const c = item.color || [255, 255, 255]
+    return {
+      name: item.name,
+      text: {
+        text: item.text,
+        transform: [1, 0, 0, 1, item.tx ?? 0, item.ty ?? 0],
+        style: { font: { name: item.font }, fontSize: item.fontSize, fillColor: { r: c[0], g: c[1], b: c[2] } },
+        paragraphStyle: { justification: item.justify || 'left' },
+      },
+    }
+  }
   const m = meta['leaf:' + item.name]
   if (!m) throw new Error('missing layer meta: ' + item.name)
   const data = new Uint8Array(readFileSync(m.raw))
@@ -44,6 +57,7 @@ const ck = readPsd(buf, { useRawData: true })
 const dump = (layers, d = 0) => {
   for (const l of layers) {
     if (l.children) { console.log('  '.repeat(d) + '[组] ' + l.name + ' (' + l.children.length + ')'); dump(l.children, d + 1) }
+    else if (l.text) console.log('  '.repeat(d) + '[文字] ' + l.name + ' = "' + l.text.text + '" font ' + (l.text.style?.font?.name || '?') + ' @' + (l.text.style?.fontSize || '?'))
     else console.log('  '.repeat(d) + '- ' + l.name + '  bounds ' + l.left + ',' + l.top + ' -> ' + l.right + ',' + l.bottom)
   }
 }

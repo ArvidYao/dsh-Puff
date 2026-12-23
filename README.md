@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![DSH Skill](https://img.shields.io/badge/DSH-skill-blue.svg)](#install)
-![version](https://img.shields.io/badge/version-0.1.0-orange.svg)
+![version](https://img.shields.io/badge/version-0.2.0-orange.svg)
 
 `dsh-puff` (Chinese name **千层酥**, "puff pastry") is a **skill** for AI clients — a folder of instructions + scripts an AI agent follows. It takes a flattened product/scene photo and splits it into Photoshop-editable layers by object: **clean subject mattes, occluded parts completed (amodal), real shadows on separate layers, and a PSD grouped by object**. The AI self-audits, fixes flaws with an image API, and only hands a passing result to the human for final sign-off.
 
@@ -18,7 +18,14 @@ It is **not** a Photoshop plugin and **not** a standalone app.
 
 真实案例（咖啡角场景，2048×2048）——四格依次为：**完整合成** → **只显示产品组**（主体 + 独立阴影层）→ **只显示唱机组**（被遮挡的左半已补全）→ **全部隐藏**（干净的空桌空墙背景）。
 
+**原生可编辑文字层**（海报案例 589×871）：4 段文案是 Photoshop 原生 `text layer`（最接近字体 + 位置校准 ±2px），不是像素；隐藏「文字」组后底图干净，隐藏毛毯后可见重建的粉色花形环与柔边星光。（见 `examples/preview_poster_full.jpg` / `preview_poster_notext.jpg`）
+
 A real case (coffee-corner scene, 2048×2048) — four panels in order: **full composite** → **product group only** (subject + its own shadow layer) → **turntable group only** (the occluded left half is completed) → **everything hidden** (clean empty table/wall background).
+
+**Native editable text layers** — poster case (589×871): the four copy blocks are real Photoshop `text layer`s (matched fonts, calibrated ±2px), not pixels. Hiding the text group leaves a clean base; hidden product shows the reconstructed pink flower ring and sparkles.
+
+![Poster — full composite](examples/preview_poster_full.jpg)
+![Poster — text group hidden](examples/preview_poster_notext.jpg)
 
 ---
 

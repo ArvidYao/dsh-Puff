@@ -59,6 +59,8 @@ def main():
         def walk(item):
             if 'group' in item:
                 return item  # files resolved below
+            if item.get('type') == 'text' or 'font' in item:
+                return item  # text layers are built by ag_psd_build.mjs (no PNG file needed)
             file_name = item.get('file') or (item['name'] + '.png')
             meta[f'leaf:{item["name"]}'] = prep(file_name)
             return item
